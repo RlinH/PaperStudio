@@ -1060,7 +1060,7 @@ async function openShowcase() {
   byId('exampleProjectBtn').disabled = true;
   try {
     const project = await api('/projects/showcase', {method: 'POST', body: {}});
-    await openProject(project);
+    await Promise.all([openProject(project), ensure(knowledge.search())]);
     if (currentProject()?.id === project.id) {
       setWorkflow('modify');
       toast('教学示例已载入 · 选中引言首段查看三份候选，切换审稿模式查看同行对照');
@@ -1157,5 +1157,6 @@ await Promise.all([
     const saved = localStorage.getItem('paperstudio.currentProject');
     const fallback = list.find(project => project.id === saved) ?? list.find(project => project.live) ?? list[0];
     if (fallback) await openProject(fallback);
+    else if (!saved && sessionStorage.getItem('paperstudio.desktop') === '1') await openShowcase();
   })()),
 ]);

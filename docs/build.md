@@ -30,7 +30,7 @@ npm run desktop
 3. 运行 `powershell -NoProfile -File scripts/exe-smoke.ps1`。测试使用隔离的数据目录、浏览器配置和端口，检查初次启动、重开、编译、资源加载及与已打开浏览器的交接。
 4. 将 NSIS 3 的 `makensis.exe` 加入 PATH。用 Python 3.10+ 运行 `python -m pip install markdown-it-py` 和 `python scripts/release.py`。脚本在 `dist/releases` 生成安装包、便携 ZIP、Git 源码包和校验文件。发布时保留 `PaperStudio-Setup-x64.exe` 文件名，首页按钮会下载最新 Release 中的这个文件。
 
-安装包为当前用户安装到 `%LOCALAPPDATA%\Programs\PaperStudio`，在桌面和开始菜单创建快捷方式，完成后打开程序。卸载保留用户项目和历史。
+安装包为当前用户安装到 `%LOCALAPPDATA%\Programs\PaperStudio`，在桌面和开始菜单创建快捷方式，完成后打开程序。桌面版首次启动时，如果没有项目和上次打开的记录，自动载入离线示例。已有项目时优先打开上次使用的项目。卸载保留用户项目和历史。
 
 维护者发布前应检查 `git status` 和压缩包清单。请勿打包工作区数据库、测试工作目录、个人材料、日志、二维码或 API 密钥。程序首次启动会在本地建立数据目录。正式使用前可设置 `PAPERSTUDIO_DATA_DIR` 为单独目录进行试用。
 

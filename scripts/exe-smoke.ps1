@@ -67,13 +67,26 @@ function Test-Launch($ExpectedProjectId, $SharedBrowser) {
             }
         }
         $headers = @{ Authorization = 'Bearer ' + $env:PAPERSTUDIO_AGENT_TOKEN }
-        $projects = Invoke-RestMethod -Uri "$origin/api/v1/projects" -Headers $headers -TimeoutSec 10
+        $deadline = (Get-Date).AddSeconds(12)
+        do {
+            $projects = Invoke-RestMethod -Uri "$origin/api/v1/projects" -Headers $headers -TimeoutSec 10
+            if ($ExpectedProjectId) { break }
+            if ($projects.Count -eq 1) {
+                $script:showcaseId = $projects[0].id
+                $candidates = Invoke-RestMethod -Uri "$origin/api/v1/candidates?projectId=$script:showcaseId" -Headers $headers -TimeoutSec 10
+                if ($candidates.Count -eq 3) { break }
+            }
+            Start-Sleep -Milliseconds 200
+        } while ((Get-Date) -lt $deadline)
         if ($ExpectedProjectId) {
+            if ($projects.Count -ne 2 -or $projects.id -notcontains $script:showcaseId) { throw 'Relaunch duplicated or replaced the showcase' }
             if ($projects.id -notcontains $ExpectedProjectId) { throw 'The project was not available after relaunch' }
             $pdf = Invoke-WebRequest -UseBasicParsing -Uri "$origin/api/v1/projects/$ExpectedProjectId/pdf" -Headers $headers -TimeoutSec 10
             if ($pdf.Headers['Content-Type'] -notmatch 'application/pdf' -or $pdf.RawContentLength -lt 1000) {
                 throw 'The PDF was not available after relaunch'
             }
+        } elseif ($projects.Count -ne 1 -or $candidates.Count -ne 3) {
+            throw 'First launch did not load the offline showcase with three candidates'
         }
         if ($SharedBrowser) {
             Start-Sleep -Seconds 3

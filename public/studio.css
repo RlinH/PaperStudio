@@ -231,6 +231,10 @@ button:focus-visible, [tabindex]:focus-visible, select:focus-visible {
 .backdrop-blur-xs { backdrop-filter: blur(2px); }
 #translationPopover { max-height: min(70vh, 560px); overflow: auto; }
 #toast { max-width: calc(100vw - 32px); }
+@media (max-width: 1100px) {
+  #paperThemeSelect.hidden { display: none; }
+  #activeBlockIndicator { max-width: 5rem; margin-left: 8px; }
+}
 @media (max-width: 800px) {
   .project-label { max-width: 120px; }
 }
