@@ -1,0 +1,84 @@
+.review-baseline-window {
+  color: var(--review-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.review-baseline-columns {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 1.7fr);
+  gap: 20px;
+}
+
+.review-baseline-section {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.review-baseline-section:first-child {
+  padding-inline-end: 16px;
+  border-inline-end: 1px solid var(--review-line);
+}
+
+.review-baseline-section h3 { font-size: 15px; font-weight: 650; }
+.review-baseline-section h4 { font-weight: 600; }
+.review-baseline-section .studio-note { color: var(--review-meta); font-size: 12px; }
+.review-baseline-list { display: grid; gap: 8px; }
+.review-baseline-list:empty, .review-baseline-section [role="status"]:empty { display: none; }
+
+.review-baseline-item, .review-baseline-selected {
+  background: var(--review-card);
+  border: 1px solid var(--review-line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  overflow-wrap: anywhere;
+}
+
+.review-baseline-item {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 5px;
+}
+
+.review-baseline-selected, .review-baseline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review-baseline-selected { justify-content: space-between; }
+.review-baseline-item .review-baseline-method { font-size: 14px; font-weight: 650; text-align: start; }
+.review-baseline-method[aria-pressed="true"] { text-decoration: underline; text-underline-offset: 3px; }
+.review-baseline-reference-title { font-size: 13px; }
+.review-baseline-reference:not(.hidden) {
+  display: grid;
+  gap: 5px;
+  padding: 11px;
+  border: 1px solid var(--review-line);
+  border-radius: 9px;
+  background: var(--review-card);
+  overflow-wrap: anywhere;
+}
+.review-baseline-match {
+  padding: 1px 7px;
+  border: 1px solid var(--review-line);
+  border-radius: 999px;
+  color: var(--review-meta);
+  font-size: 11px;
+}
+.review-baseline-match[data-match="original"] { color: var(--review-accent); }
+.review-baseline-excerpt { font-size: 13px; color: var(--review-meta); }
+
+@media (max-width: 760px) {
+  .review-baseline-columns { grid-template-columns: minmax(0, 1fr); }
+  .review-baseline-section:first-child {
+    padding-inline-end: 0;
+    padding-block-end: 12px;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--review-line);
+  }
+}

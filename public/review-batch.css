@@ -1,0 +1,38 @@
+.project-batch-controls { padding: 10px 12px; }
+.project-batch-details[open] > summary { margin-bottom: 10px; }
+
+.project-batch-content,
+.project-batch-confirmation:not(.hidden) {
+  display: grid;
+  gap: 8px;
+}
+
+.project-batch-actions,
+.project-batch-models {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.project-batch-models legend { margin-bottom: 5px; }
+.project-batch-actions { justify-content: flex-end; }
+.project-batch-confirmation {
+  background: var(--review-accent-soft, #eff6ff);
+  border: 1px solid var(--review-line, #dbeafe);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.project-batch-projects {
+  display: grid;
+  gap: 4px;
+  max-height: 10rem;
+  overflow: auto;
+  list-style: disc;
+  padding-inline-start: 18px;
+  overflow-wrap: anywhere;
+}
+
+.project-batch-content [role="status"]:empty,
+.project-batch-content > .studio-note:empty { display: none; }

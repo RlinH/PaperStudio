@@ -1,0 +1,22 @@
+#translationPopover {
+  max-width: calc(100vw - 24px);
+  max-height: min(70vh, 560px, calc(100vh - 72px));
+}
+
+#translationDragHandle {
+  cursor: grab;
+  touch-action: none;
+}
+
+#translationDragHandle.dragging {
+  cursor: grabbing;
+}
+
+#translationDragHandle button {
+  cursor: pointer;
+}
+
+#rewriteTransBtn,
+#copyTransBtn {
+  flex-shrink: 0;
+}

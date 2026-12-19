@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaperStudio Local Revision Contracts",
+  "$defs": {
+    "target": {
+      "type": "object",
+      "required": ["projectId", "baseRevision", "blockId", "file", "start", "end", "hash", "latex", "scope"],
+      "properties": {
+        "projectId": {"type": "string"},
+        "baseRevision": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "blockId": {"type": "string"},
+        "file": {"type": "string", "description": "Project-relative POSIX path."},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "latex": {"type": "string"},
+        "text": {"type": "string"},
+        "scope": {"enum": ["paragraph", "sentence", "section", "abstract", "caption", "table", "figure", "equation"]}
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "required": ["projectId", "blockId", "baseRevision", "replacementLatex"],
+      "properties": {
+        "projectId": {"type": "string"},
+        "blockId": {"type": "string"},
+        "baseRevision": {"type": "string"},
+        "scope": {"type": "string"},
+        "replacementLatex": {"type": "string", "minLength": 1, "maxLength": 120000},
+        "replacementPlainText": {"type": "string"},
+        "chineseTranslation": {"type": "string"},
+        "changeSummary": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["id", "projectId", "baseRevision", "target", "provider", "replacementLatex", "validationWarnings", "valid", "usage", "durationMs"],
+      "properties": {
+        "id": {"type": "string", "format": "uuid"},
+        "projectId": {"type": "string"},
+        "baseRevision": {"type": "string"},
+        "target": {"$ref": "#/$defs/target"},
+        "provider": {"type": "string"},
+        "model": {"type": "string"},
+        "replacementLatex": {"type": "string"},
+        "chineseTranslation": {"type": "string"},
+        "changeSummary": {"type": "string"},
+        "usage": {"type": ["object", "null"]},
+        "durationMs": {"type": ["integer", "null"]},
+        "valid": {"type": "boolean"},
+        "validationWarnings": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fieldnote}
+\renewcommand{\SeriesName}{COMPANION EXPERIMENT A}
+\title{How Long Must a Jolt Last?}
+\author{PaperStudio Examples}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We extend a synthetic impact from one to five time steps. On the longer event, a trailing median detects the impact one step late. The raw signal and the trailing median now have the same average error, although they sound alarms at different times.
+\end{abstract}
+
+\section{Method}
+
+The monitor reads 24 values. A genuine impact of height 6 starts at step 10 and ends at step 14. Two isolated artifacts of the same height appear at steps 5 and 19. All other values are zero. We score steps 3 through 23 and use an alarm threshold of 4.
+
+The trailing mean and trailing median use the current and two preceding readings. A hit requires at least one alarm during the impact. We count each alarm outside the impact as a false alarm. Delay measures the time from impact onset to the first hit.
+
+\section{Results}
+
+\begin{table}[ht]
+  \centering
+  \caption{Five-step impact. MAE denotes mean absolute error.}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcr@{}}
+    \toprule
+    Method & MAE & Alarm steps & Delay & False alarms \\
+    \midrule
+    Raw & 0.571 & 5, 10--14, 19 & 0 & 2 \\
+    Trailing mean & 1.143 & 11--15 & 1 & 1 \\
+    Trailing median & 0.571 & 11--15 & 1 & 1 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+The trailing median first reaches 6 at step 11. It remains at 6 through step 15, one step after the true impact ends. Its two errors occur at the edges of the event. The raw monitor makes two errors of equal size at the artifact locations.
+
+\section{Interpretation}
+
+A longer impact changes the ranking. With a single-step impact, the median achieves lower error than the raw monitor. With five steps they tie. Both comparisons use the same threshold, scoring interval and artifact times. Only the event duration changes.
+
+An event-level score would treat the continuous run of alarms from steps 11 through 15 as one episode. Under that definition, the late final alarm might count as part of a successful detection. A fair comparison needs a common rule for matching alarms to events.
+\end{document}

@@ -1,0 +1,53 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,booktabs}
+\title{A Local Workflow for Academic Manuscript Revision}
+\author{PaperStudio Example Project}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This manuscript provides a two-column example for evaluating local compilation, source navigation, and revision comparison.
+\end{abstract}
+
+\section{Introduction}
+\input{sections/introduction}
+
+\section{Methodology}
+A revision associates a source snapshot with its rendered document. We use a simple edit cost to explain how a local comparison can display the size of a change.
+\begin{equation}
+  c(x,y)=\frac{d(x,y)}{\max\{|x|,|y|\}}.
+  \label{eq:cost}
+\end{equation}
+Here $d(x,y)$ denotes the edit distance and $|x|$ denotes the length of the source string. Equation~\ref{eq:cost} is illustrative and is not a semantic score.
+
+\section{Experiments}
+Table~\ref{tab:example} contains synthetic input sizes for checking whether formatting changes preserve numeric values. These values describe the example inputs, not experimental findings.
+\begin{table}[htbp]
+  \centering
+  \caption{Synthetic input sizes for testing layout.}
+  \label{tab:example}
+  \begin{tabular}{lrr}
+    \toprule
+    Fixture & Lines & Pages \\
+    \midrule
+    Small & 32 & 2 \\
+    Medium & 128 & 5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Conclusion}
+Keeping the document and the source revision together makes it possible to inspect a proposed change before applying it. The current draft remains available while a separate candidate is reviewed.
+
+\newpage
+\appendix
+\section{Reproducibility}
+The example only requires a standard TeX Live installation. Its second page provides a target for testing page navigation and PDF viewport restoration. The local project fixture also provides a bibliography entry for checking citation resolution~\cite{studio-fixture}.
+
+Reviewers can compare revisions side by side. A build log identifies the source line that needs attention when compilation fails.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

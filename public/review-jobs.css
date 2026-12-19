@@ -1,0 +1,87 @@
+#reviewJobsBtn {
+  flex: none;
+  white-space: nowrap;
+}
+#reviewJobsBtn.hidden { display: none; }
+
+.review-job-progress,
+.review-job-detail {
+  border: 1px solid var(--review-line, #dddde2);
+  border-radius: 10px;
+  padding: 9px 11px;
+  background: var(--review-card, #fff);
+  color: var(--review-ink, #27272a);
+  font-size: 12px;
+}
+
+.review-job-progress:not(.hidden),
+.review-job-detail,
+.review-job-list {
+  display: grid;
+  gap: 7px;
+}
+
+.review-job-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.review-job-meter {
+  --job-progress-fill: var(--review-accent, #005ebf);
+  appearance: none;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--review-soft, #e8e8ed);
+}
+
+.review-job-meter[data-status="completed"] { --job-progress-fill: var(--review-positive, #047857); }
+.review-job-meter[data-status="partial"], .review-job-meter[data-status="interrupted"] { --job-progress-fill: var(--review-minor, #a34b08); }
+.review-job-meter[data-status="failed"] { --job-progress-fill: var(--review-major, #b91c1c); }
+.review-job-meter::-webkit-progress-bar { background: transparent; }
+.review-job-meter::-webkit-progress-value { background: var(--job-progress-fill); border-radius: inherit; }
+.review-job-meter::-moz-progress-bar { background: var(--job-progress-fill); border-radius: inherit; }
+
+.review-job-progress > button, .review-job-item > button {
+  justify-self: start;
+}
+
+.review-job-items { display: grid; gap: 6px; }
+.review-job-item {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+  border-top: 1px solid var(--review-line, #dddde2);
+  overflow-wrap: anywhere;
+}
+
+.review-job-item-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  justify-content: space-between;
+}
+
+.review-job-item-label span { color: var(--review-meta, #52525b); }
+
+.review-job-notice[open] {
+  display: grid;
+  gap: 12px;
+  width: min(530px, calc(100vw - 32px));
+  max-height: min(70vh, 680px);
+  overflow: auto;
+  padding: 18px;
+  border-radius: 14px;
+  color: var(--review-ink, #27272a);
+  background: var(--review-card, #fff);
+  box-shadow: 0 12px 45px rgb(0 0 0 / 22%);
+  font-size: 14px;
+}
+.review-job-notice h2 { font-size: 16px; font-weight: 650; }
+.review-job-notice::backdrop { background: rgb(0 0 0 / 26%); }

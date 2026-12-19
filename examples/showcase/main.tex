@@ -1,0 +1,91 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fieldnote}
+\title{When Smoothing Hides a Signal}
+\author{PaperStudio Examples}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A filter that removes isolated spikes can also erase the event a sensor was meant to detect. We compare three ways to read the same synthetic signal. The trailing median halves the mean absolute error, yet misses the only true event. Reporting event detection alongside average error exposes this trade-off.
+\end{abstract}
+
+\section{Introduction}
+
+A parcel monitor records a sudden jolt. Was the parcel dropped, or did the sensor slip? Both events can leave a single high reading. An engineer tuning the monitor needs to know how often it sounds a false alarm and how often it misses a real impact.
+
+We construct a short trace where the two kinds of spike look identical. This lets us follow each alarm back to a particular reading and see exactly what the filter discards.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.036\linewidth,y=0.42cm]
+  \fill[highlight] (9.5,0) rectangle (10.5,8);
+  \foreach \i in {1,...,24}
+    \fill[grid] (\i,0) circle (1pt);
+  \draw[grid] (1,0) -- (24,0);
+  \draw[dashed,slate] (1,4) -- (24,4);
+  \node[note,anchor=south east] at (24,4) {Alarm threshold};
+  \foreach \i in {5,19} {
+    \draw[line width=2pt,orange] (\i,0) -- (\i,6);
+    \fill[orange] (\i,6) circle (3pt);
+    \node[note,text=rust] at (\i,7.2) {Artifact};
+  }
+  \draw[line width=2pt,ocean] (10,0) -- (10,6);
+  \fill[ocean] (10,6) circle (3pt);
+  \node[note,text=ocean] at (10,7.2) {Impact};
+  \foreach \i in {0,4,6} \node[note,anchor=east] at (0.65,\i) {\i};
+  \foreach \i in {1,5,10,15,19,24} \node[note] at (\i,-1) {\i};
+  \node[note] at (12.5,-2.3) {Time step};
+\end{tikzpicture}
+\caption{Three identical readings, one true impact. Only the evaluator sees the event labels.}
+\label{fig:trace}
+\end{figure}
+
+\section{Method}
+
+The signal contains 24 readings. The true value is 6 at step 10 and zero elsewhere. We add two artifacts of height 6 at steps 5 and 19. An alarm fires whenever the reported value reaches or exceeds 4.
+
+At each step, the raw monitor reports the current reading. The other monitors take the mean or the median of the current reading and the previous two. All three monitors operate without future data.
+
+\newpage
+\section{Results}
+
+We score steps 3 through 23 so that every window is complete, including the centered window in the companion experiment. Each of the 21 steps contributes equally to the mean absolute error.
+
+\begin{equation}
+  \mathrm{MAE} = \frac{1}{21}\sum_{t=3}^{23}|y_t-s_t|
+  \label{eq:error}
+\end{equation}
+
+Here $y_t$ is the reported value and $s_t$ is the true signal. We count a hit if the monitor sounds an alarm during the impact. Every alarm outside the impact counts as a false alarm.
+
+\begin{table}[ht]
+  \centering
+  \caption{Performance on the single-step impact. Lower error is better.}
+  \label{tab:main}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrcr@{}}
+    \toprule
+    Method & Total error & MAE & Hit & False alarms \\
+    \midrule
+    Raw & 12 & 0.571 & Yes & 2 \\
+    Trailing mean & 20 & 0.952 & No & 0 \\
+    Trailing median & 6 & \textbf{0.286} & No & 0 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+The trailing median returns zero at every step. It removes both artifacts and erases the impact. Its total absolute error falls from 12 to 6 because the trace contains two artifacts for every real impact.
+
+The trailing mean spreads each spike over three steps. Each output peaks at 2, below the alarm threshold. The extra error on neighboring steps outweighs the smaller error at the artifacts.
+
+\section{Discussion}
+
+What happens if an impact lasts longer? In the companion experiment, a five-step impact survives the trailing median. The first alarm arrives one step late, and the final alarm falls outside the impact.
+
+A centered median can align both edges of that longer impact. It needs the next reading to do so. A monitor that must respond immediately cannot use that result at the same time step.
+
+\section{Limitations}
+
+This constructed trace illustrates a failure mode. A single impact cannot establish how often a filter misses real drops. A useful follow-up would vary impact duration and artifact frequency separately, then report detection rates and delays across repeated trials.
+
+\end{document}

@@ -1,0 +1,366 @@
+{
+  "ICLR-01": {
+    "status": "not_found",
+    "note": "引言把问题落到包裹跌落的漏报与误报，任务动机明确。"
+  },
+  "ICLR-02": {
+    "status": "not_applicable",
+    "note": "不主张新算法优于简单基线，反例本身只需要简单基线。"
+  },
+  "ICLR-03": {
+    "status": "not_found",
+    "note": "局限性限定为构造信号中的一种失败，不估计实际漏检概率。"
+  },
+  "ICLR-04": {
+    "status": "not_found",
+    "note": "结果解释了为什么消除所有尖峰能降低逐点误差。"
+  },
+  "ICLR-05": {
+    "status": "insufficient",
+    "note": "运输监测是设想的应用，未提供实测传感器记录。"
+  },
+  "ICLR-06": {
+    "status": "not_found",
+    "note": "局限性明确提出改变冲击时长和干扰频率。"
+  },
+  "ICLR-07": {
+    "status": "not_applicable",
+    "note": "短文不主张发明新的滤波器。"
+  },
+  "ICLR-08": {
+    "status": "insufficient",
+    "note": "未提供系统性文献综述，无法判断是否遗漏最接近的工作。"
+  },
+  "ICLR-09": {
+    "status": "not_applicable",
+    "note": "没有提出数据集创新。"
+  },
+  "ICLR-10": {
+    "status": "not_applicable",
+    "note": "不以部署系统为贡献。"
+  },
+  "ICLR-11": {
+    "status": "not_applicable",
+    "note": "公式用于定义平均绝对误差，不声称理论创新。"
+  },
+  "ICLR-12": {
+    "status": "not_found",
+    "note": "均值、中位数和原始读数沿用常见名称。"
+  },
+  "ICLR-13": {
+    "status": "not_found",
+    "note": "图 1 中三个峰同高，满足构造反例所需的条件。"
+  },
+  "ICLR-14": {
+    "status": "not_found",
+    "note": "式 1 从第 3 步到第 23 步共 21 项，分母一致。"
+  },
+  "ICLR-15": {
+    "status": "not_found",
+    "note": "结果段逐步解释孤立峰在三点窗口中的行为。"
+  },
+  "ICLR-16": {
+    "status": "not_found",
+    "note": "结论来自固定输入的直接计算，未声称发现真实跌落的因果规律。"
+  },
+  "ICLR-17": {
+    "status": "not_applicable",
+    "note": "没有声称普遍最优或给出形式保证。"
+  },
+  "ICLR-18": {
+    "status": "not_found",
+    "note": "讨论对比单步冲击和持续冲击，指出适用边界。"
+  },
+  "ICLR-19": {
+    "status": "not_found",
+    "note": "方法段给出三种读取规则，逐点可执行。"
+  },
+  "ICLR-20": {
+    "status": "not_found",
+    "note": "明确写出三个读数的窗口以及报警阈值 4。"
+  },
+  "ICLR-21": {
+    "status": "not_applicable",
+    "note": "无模型训练。"
+  },
+  "ICLR-22": {
+    "status": "not_found",
+    "note": "结果段给出计分区间、命中和误报的定义。"
+  },
+  "ICLR-23": {
+    "status": "not_found",
+    "note": "式 1 下方定义输出值和真值。"
+  },
+  "ICLR-24": {
+    "status": "not_applicable",
+    "note": "固定信号直接计算，无训练、验证或测试划分。"
+  },
+  "ICLR-25": {
+    "status": "not_applicable",
+    "note": "三条独立规则，无依赖组件替换主张。"
+  },
+  "ICLR-26": {
+    "status": "present",
+    "note": "主实验只有一个固定冲击和两个固定干扰，无法估计检测表现的分布。"
+  },
+  "ICLR-27": {
+    "status": "not_applicable",
+    "note": "无不同参数规模的模型。"
+  },
+  "ICLR-28": {
+    "status": "insufficient",
+    "note": "只有一条确定性轨迹，无法估计跨轨迹的统计波动。"
+  },
+  "ICLR-29": {
+    "status": "not_applicable",
+    "note": "无需训练预算。"
+  },
+  "ICLR-30": {
+    "status": "insufficient",
+    "note": "未提供运输实测数据，无法核实部署表现。"
+  },
+  "ICLR-31": {
+    "status": "not_found",
+    "note": "表 1 明确展示后向中位数漏检。"
+  },
+  "ICLR-32": {
+    "status": "not_applicable",
+    "note": "所有输出均按明确的数值规则打分。"
+  },
+  "ICLR-33": {
+    "status": "present",
+    "note": "表 1 只列是否命中，不含首次报警的延迟指标。"
+  },
+  "ICLR-34": {
+    "status": "not_applicable",
+    "note": "不声称达到最先进检测性能。"
+  },
+  "ICLR-35": {
+    "status": "not_found",
+    "note": "直接读数与三点均值均在表 1 内。"
+  },
+  "ICLR-36": {
+    "status": "not_applicable",
+    "note": "基线按固定规则构造，没有声称调参后占优。"
+  },
+  "ICLR-37": {
+    "status": "not_found",
+    "note": "各方法处理相同输入，不使用未来读数。比较范围限检测表现。"
+  },
+  "ICLR-38": {
+    "status": "not_applicable",
+    "note": "基础算子用于可解释反例，不涉及当代性能排名。"
+  },
+  "ICLR-39": {
+    "status": "not_applicable",
+    "note": "不对比同类商业系统或成本。"
+  },
+  "ICLR-40": {
+    "status": "not_found",
+    "note": "除误差还列命中和误报，与检测任务对应。"
+  },
+  "ICLR-41": {
+    "status": "not_found",
+    "note": "式 1 直接给出平均绝对误差定义。"
+  },
+  "ICLR-42": {
+    "status": "not_found",
+    "note": "明确每个时刻等权，另列事件命中。"
+  },
+  "ICLR-43": {
+    "status": "not_applicable",
+    "note": "不使用大模型判分。"
+  },
+  "ICLR-44": {
+    "status": "not_applicable",
+    "note": "信号按确定规则手工构造，无训练资料污染问题。"
+  },
+  "ICLR-45": {
+    "status": "not_applicable",
+    "note": "不宣称推理效率。"
+  },
+  "ICLR-46": {
+    "status": "not_applicable",
+    "note": "没有组合模块待拆分。"
+  },
+  "ICLR-47": {
+    "status": "present",
+    "note": "只给出阈值 4，没有展示换阈值后的检测与误报。"
+  },
+  "ICLR-48": {
+    "status": "not_applicable",
+    "note": "不研究规模趋势。"
+  },
+  "ICLR-49": {
+    "status": "not_found",
+    "note": "引言区分误报与漏报，结果可按这两类解读。"
+  },
+  "ICLR-50": {
+    "status": "not_found",
+    "note": "三点中位数对孤立峰返回零，可从图 1 的相邻读数直接复算。"
+  },
+  "ICLR-51": {
+    "status": "not_found",
+    "note": "讨论提到长冲击及边缘时刻的额外报警。"
+  },
+  "ICLR-52": {
+    "status": "not_applicable",
+    "note": "没有跨域泛化主张。"
+  },
+  "ICLR-53": {
+    "status": "not_applicable",
+    "note": "没有跨模型家族泛化主张。"
+  },
+  "ICLR-54": {
+    "status": "not_applicable",
+    "note": "合成数值信号无文化、语言或地区变量。"
+  },
+  "ICLR-55": {
+    "status": "insufficient",
+    "note": "等幅尖峰足以构成反例，实际代表性缺少现场数据验证。"
+  },
+  "ICLR-56": {
+    "status": "not_applicable",
+    "note": "无训练集和测试集。"
+  },
+  "ICLR-57": {
+    "status": "insufficient",
+    "note": "一次冲击只能说明现象存在，不能评估出现频率。"
+  },
+  "ICLR-58": {
+    "status": "not_applicable",
+    "note": "未主张端到端成本优势。"
+  },
+  "ICLR-59": {
+    "status": "not_applicable",
+    "note": "无相对效率结论。"
+  },
+  "ICLR-60": {
+    "status": "not_applicable",
+    "note": "未声称已验证长序列吞吐能力。"
+  },
+  "ICLR-61": {
+    "status": "not_applicable",
+    "note": "不涉及多智能体或工具调用。"
+  },
+  "ICLR-62": {
+    "status": "not_applicable",
+    "note": "无训练过程。"
+  },
+  "ICLR-63": {
+    "status": "not_applicable",
+    "note": "不主张内存或存储优势。"
+  },
+  "ICLR-64": {
+    "status": "not_found",
+    "note": "随附 reproduce.mjs 能复算表 1 的总误差、命中和误报。"
+  },
+  "ICLR-65": {
+    "status": "not_found",
+    "note": "随附 traces.csv 提供两个时长下的逐步真值和观测。"
+  },
+  "ICLR-66": {
+    "status": "not_found",
+    "note": "读数、峰高、窗口和计分范围均可从方法与结果段取得。"
+  },
+  "ICLR-67": {
+    "status": "not_applicable",
+    "note": "固定算术结果不依赖特定加速硬件，没有运行速度主张。"
+  },
+  "ICLR-68": {
+    "status": "not_found",
+    "note": "方法给出干扰时刻与高度，生成脚本可复查。"
+  },
+  "ICLR-69": {
+    "status": "not_found",
+    "note": "生成器没有随机采样。"
+  },
+  "ICLR-70": {
+    "status": "not_found",
+    "note": "摘要声称误差减半，与表 1 中总误差从 12 到 6 相符。"
+  },
+  "ICLR-71": {
+    "status": "not_applicable",
+    "note": "不涉及效率优势。"
+  },
+  "ICLR-72": {
+    "status": "not_applicable",
+    "note": "不涉及攻击或安全威胁场景。"
+  },
+  "ICLR-73": {
+    "status": "not_found",
+    "note": "后向与居中窗口所能访问的信息在讨论中有区分。"
+  },
+  "ICLR-74": {
+    "status": "not_found",
+    "note": "结论聚焦指标选择，局限性主动限制实际推断。"
+  },
+  "ICLR-75": {
+    "status": "not_found",
+    "note": "摘要同时说明降低平均误差和漏报冲击。"
+  },
+  "ICLR-76": {
+    "status": "not_found",
+    "note": "图 1 标明冲击和干扰，表 1 标明较低误差更优。"
+  },
+  "ICLR-77": {
+    "status": "not_found",
+    "note": "正文中的两个干扰、一个真峰与表 1 一致。"
+  },
+  "ICLR-78": {
+    "status": "not_applicable",
+    "note": "属于两页教学反例，未以文献综述为目标。"
+  },
+  "ICLR-79": {
+    "status": "not_found",
+    "note": "式 1 及紧随其后的文字明确变量含义。"
+  },
+  "ICLR-80": {
+    "status": "not_found",
+    "note": "末节单列局限性，数据明确标为合成。"
+  },
+  "ICLR-81": {
+    "status": "not_applicable",
+    "note": "无人类受试者。"
+  },
+  "ICLR-82": {
+    "status": "not_applicable",
+    "note": "不含个人观测数据。"
+  },
+  "ICLR-83": {
+    "status": "not_applicable",
+    "note": "两个简短信号由公开算术规则生成，无敏感素材。"
+  },
+  "ICLR-84": {
+    "status": "not_applicable",
+    "note": "不基于人群做推断。"
+  },
+  "ICLR-85": {
+    "status": "not_applicable",
+    "note": "没有针对敏感领域的实际决策效果主张。"
+  },
+  "ICLR-86": {
+    "status": "insufficient",
+    "note": "未提供作者回复。"
+  },
+  "ICLR-87": {
+    "status": "insufficient",
+    "note": "未提供回应期新增实验。"
+  },
+  "ICLR-88": {
+    "status": "insufficient",
+    "note": "未提供其他审稿人分歧或元评审。"
+  },
+  "ICLR-89": {
+    "status": "insufficient",
+    "note": "未提供作者承诺。"
+  },
+  "ICLR-90": {
+    "status": "insufficient",
+    "note": "未提供评审打分。"
+  },
+  "ICLR-91": {
+    "status": "not_found",
+    "note": "两份配套短文的表 1 可分别核对长冲击和居中窗口的实验条件。"
+  }
+}

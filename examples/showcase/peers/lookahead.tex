@@ -1,0 +1,44 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fieldnote}
+\renewcommand{\SeriesName}{COMPANION EXPERIMENT B}
+\title{The Cost of Looking Ahead}
+\author{PaperStudio Examples}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+A centered median reconstructs a five-step synthetic impact exactly, but it depends on a future reading. An online monitor can recover the same estimate only after waiting one step. Both centered and trailing medians miss a single-step impact.
+\end{abstract}
+
+\section{Method}
+
+We use two traces of 24 readings each. The clean signal rises from zero to 6 at step 10 for either one or five steps, then returns to zero. We add isolated artifacts of height 6 at steps 5 and 19. An output of at least 4 triggers an alarm. We score steps 3 through 23 on both traces.
+
+The trailing median uses the current and two previous readings. The centered median uses the previous, current and next readings. For an estimate indexed by $t$, the earliest release times are therefore $t$ and $t+1$, respectively.
+
+\section{Results}
+
+\begin{table}[ht]
+  \centering
+  \caption{Error and hit status at the estimate index. Release times include the wait for data.}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrcr@{}}
+    \toprule
+    Method & Impact duration & MAE & Hit & First alarm released \\
+    \midrule
+    Trailing median & 1 step & 0.286 & No & --- \\
+    Centered median & 1 step & 0.286 & No & --- \\
+    Trailing median & 5 steps & 0.571 & Yes & 11 \\
+    Centered median & 5 steps & 0.000 & Yes & 11 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+The centered median reconstructs the longer impact exactly when evaluated at the estimate index. It assigns the first alarm to step 10 but cannot release that alarm until step 11. The trailing median releases its first alarm at the same time.
+
+\section{Interpretation}
+
+In an offline analysis, the centered estimate can locate the onset precisely on this trace. In a live alert system, both filters have the same delay. Comparing error alone would conceal the difference between the time assigned to an estimate and the time it becomes available.
+
+Both filters remove every isolated spike. The shorter trace shows why access to the next reading cannot resolve this particular ambiguity.
+\end{document}

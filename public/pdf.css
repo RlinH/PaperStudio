@@ -1,0 +1,76 @@
+.pdf-page {
+  position: relative;
+  box-sizing: border-box;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0 auto 18px;
+  flex: none;
+}
+
+.pdf-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-page .textLayer {
+  inset: 0;
+  opacity: 1;
+  z-index: 2;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pdf-highlight-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pdf-block-mark {
+  position: absolute;
+  background: rgba(0, 122, 255, 0.08);
+  outline: 1px solid rgba(0, 122, 255, 0.17);
+  border-radius: 3px;
+}
+
+.pdf-page-tools {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 4px;
+  white-space: nowrap;
+}
+
+.pdf-page-tools.hidden {
+  display: none;
+}
+
+.pdf-action {
+  padding: 2px 7px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+  color: #6e6e73;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font: 500 11px/1.4 -apple-system, BlinkMacSystemFont, "Inter", "PingFang SC", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.pdf-action:hover,
+.pdf-action:focus-visible {
+  border-color: #007aff;
+  color: #007aff;
+}
+
+#centerContent { overflow-anchor: none; }
+#centerContent[data-mode="pdf"] { justify-content: flex-start; }
+#centerContent[data-mode="pdf"] > #pdfPane { max-width: none; }
+#pdfPanBtn[aria-pressed="true"] { color: #007aff; background: rgba(0, 122, 255, .10); }
+.pdf-pan-enabled .pdf-page { touch-action: none; }
+.pdf-pan-enabled .pdf-page, .pdf-pan-enabled .pdf-page .textLayer span { cursor: grab; user-select: none; }
+.pdf-panning, .pdf-panning .pdf-page, .pdf-panning .pdf-page .textLayer span { cursor: grabbing; user-select: none; }

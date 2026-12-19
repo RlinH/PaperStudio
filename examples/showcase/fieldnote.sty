@@ -1,0 +1,40 @@
+\ProvidesPackage{fieldnote}[2026/01/01 Synthetic teaching notes]
+\RequirePackage[T1]{fontenc}
+\RequirePackage[a4paper,top=28mm,bottom=28mm,left=26mm,right=26mm,headheight=15pt,headsep=16pt,footskip=28pt]{geometry}
+\RequirePackage{charter}
+\RequirePackage[semibold]{sourcesanspro}
+\RequirePackage{amsmath,booktabs,tikz,titlesec,fancyhdr,caption}
+\RequirePackage[final]{microtype}
+\RequirePackage[hidelinks,pdfusetitle]{hyperref}
+\definecolor{ink}{HTML}{172B43}
+\definecolor{slate}{HTML}{4D657E}
+\definecolor{ocean}{HTML}{0759BD}
+\definecolor{highlight}{HTML}{EAF3FF}
+\definecolor{grid}{HTML}{A2B7CA}
+\definecolor{orange}{HTML}{E07632}
+\definecolor{rust}{HTML}{A34911}
+\tikzset{note/.style={font=\small\sffamily,text=slate}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\abovecaptionskip}{6pt}
+\setlength{\intextsep}{9pt}
+\renewcommand{\arraystretch}{1.2}
+\linespread{1.09}
+\raggedbottom
+\AtBeginDocument{\color{ink}}
+\newcommand{\SeriesName}{RESEARCH NOTE}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{ocean}PaperStudio\hspace{8pt}\color{slate}/\hspace{8pt}\SeriesName}
+\fancyhead[R]{\sffamily\small\color{slate}Signal processing}
+\fancyfoot[L]{\sffamily\small\color{slate}Teaching example\hspace{6pt}\textbullet\hspace{6pt}Synthetic data}
+\fancyfoot[R]{\sffamily\bfseries\color{ocean}\thepage}
+\renewcommand{\headrule}{\color{grid}\hrule width\headwidth height0.55pt}
+\renewcommand{\maketitle}{\par{\sffamily\bfseries\fontsize{26}{29}\selectfont\@title\par}\vspace{5pt}}
+\renewenvironment{abstract}
+  {\par\begingroup\setlength{\fboxsep}{13pt}\begin{lrbox}{\@tempboxa}\begin{minipage}{\dimexpr\linewidth-2\fboxsep}
+   {\sffamily\bfseries\color{ocean}Abstract\par}\smallskip}
+  {\end{minipage}\end{lrbox}\colorbox{highlight}{\usebox{\@tempboxa}}\par\endgroup}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{ocean}\thesection}{8pt}{}
+\titlespacing*{\section}{0pt}{11pt}{1pt}
+\captionsetup{font={small,sf},labelfont={bf,color=ocean},labelsep=period}

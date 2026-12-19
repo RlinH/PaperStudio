@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {studio, workspace, stop, agentToken} from './fixtures.mjs';
+
+test('tutorial uses isolated copies, cached translations, genuine candidates and anchored peer PDFs', async t => {
+  const dir = await workspace('offline-showcase-');
+  let app = await studio(dir);
+  t.after(() => stop(app.server));
+  const post = (url,body={}) => app.request(url,{method:'POST',body});
+  await assert.rejects(app.request('/projects/showcase',{method:'POST',token:agentToken}), {status:403});
+  const p = await post('/projects/showcase');
+  assert.equal(p.build.prebuilt,true);
+  assert.equal(p.files.length,2);
+  const original = await readFile(join(p.root,p.main),'utf8');
+  const paragraph = p.blocks.find(b=>b.type==='paragraph');
+  const translation = await post('/translations',{projectId:p.id,blockId:paragraph.id});
+  assert.equal(translation.cacheHit,true);
+  assert.match(translation.translation,/包裹/);
+  const candidates = await app.request('/candidates?projectId='+p.id+'&blockId='+paragraph.id);
+  assert.equal(candidates.length,3);
+  assert.ok(candidates.every(c=>c.valid && c.chineseTranslation && c.target.latex===paragraph.latex));
+  const report = app.ai.getReview(p.id);
+  const row = report.reports[0];
+  assert.equal(report.reviewProfile,'iclr-checklist-91');
+  assert.equal(row.checklistCoverage.checked,91);
+  assert.equal(row.checklistCoverage.unchecked,0);
+  assert.ok(row.checklistResults.every(item=>item.note));
+  assert.equal(row.findings.length,3);
+  assert.ok(row.findings.every(f=>f.location.page>0 && f.location.quote));
+  const {peers} = await app.request('/review-baselines/peers?projectId='+p.id);
+  assert.equal(peers.length,2);
+  for (const ref of row.peerConclusion.verdict.peerEvidence) {
+    assert.ok(peers.some(peer=>peer.paperId===ref.paperId));
+    assert.ok(ref.file.endsWith('.pdf'));
+    assert.ok(app.knowledge.get(ref.paperId).excerptEn.replace(/\s+/g,' ').includes(ref.quote));
+  }
+  await stop(app.server);
+  app = await studio(dir);
+  assert.equal(app.ai.listReviews(p.id).length,2);
+  assert.equal(app.ai.cachedTranslation({text:paragraph.latex,projectId:p.id}).translation,translation.translation);
+  assert.equal(app.ai.cachedTranslation({text:paragraph.latex+' changed',projectId:p.id}),null);
+  assert.equal(app.ai.cachedTranslation({text:paragraph.latex,projectId:'another'}),null);
+  const second = await post('/projects/showcase');
+  assert.notEqual(second.id,p.id);
+  assert.equal(app.ai.getReview(p.id).id,report.id);
+  const base = '/candidates/'+candidates[0].id;
+  await assert.rejects(post(base+'/apply'),{status:403});
+  assert.equal(await readFile(join(p.root,p.main),'utf8'),original);
+});

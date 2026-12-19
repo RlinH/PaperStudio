@@ -1,0 +1,12 @@
+PaperStudio
+Copyright 2026 PaperStudio contributors
+
+The PDF examples in examples/showcase are original educational material using
+synthetic data. The example reviews and proposed revisions are teaching notes.
+The review checklist is a project tool and is not an official ICLR review form.
+
+The Windows distribution contains software with separate licenses. License
+texts and copyright notices for bundled modules are supplied in node_modules
+inside the application payload. The Windows bundle includes the Node.js license
+and its third-party notices in runtime/LICENSE. Tailwind CSS is MIT-licensed.
+See THIRD_PARTY_NOTICES.md for additional attributions.

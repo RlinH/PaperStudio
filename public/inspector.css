@@ -1,0 +1,131 @@
+#rewriteSelectionSummary {
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 122, 255, 0.12);
+  border-radius: 9px;
+  background: rgba(0, 122, 255, 0.055);
+}
+
+.rewrite-selection-heading {
+  color: #315578;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rewrite-selection-text {
+  display: -webkit-box;
+  margin-top: 3px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: #3d3d42;
+  font-size: 12px;
+  line-height: 1.45;
+  user-select: text;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+#workspaceDialog:has(.candidate-comparison) {
+  max-width: 1500px;
+}
+
+.candidate-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.candidate-toolbar,
+.candidate-choice-actions,
+.candidate-pagination,
+.candidate-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.candidate-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--candidate-columns, 3), minmax(220px, 1fr));
+  align-items: stretch;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+}
+
+.candidate-choice {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: clamp(240px, 54vh, 660px);
+  gap: 10px;
+  padding: 14px;
+}
+
+.candidate-choice-header {
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+  overflow-wrap: anywhere;
+}
+
+.candidate-choice-header h4 {
+  margin-bottom: 4px;
+  color: #1d1d1f;
+  font-size: 15px;
+}
+
+.candidate-choice-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+
+.candidate-choice-body > * + * {
+  margin-top: 8px;
+}
+
+.candidate-select {
+  padding: 7px 12px;
+  border: 1px solid rgba(0, 122, 255, 0.2);
+  border-radius: 8px;
+  background: rgba(0, 122, 255, 0.07);
+  color: #0069d9;
+  font-weight: 600;
+}
+
+.candidate-select:hover {
+  background: rgba(0, 122, 255, 0.14);
+}
+
+.candidate-select[aria-pressed='true'] {
+  border-color: #007aff;
+  background: #007aff;
+  color: white;
+}
+
+.candidate-original {
+  max-height: 22vh;
+  overflow: auto;
+  padding: 10px 12px;
+}
+
+.candidate-original h4 {
+  margin-bottom: 5px;
+}
+
+.candidate-pagination {
+  justify-content: center;
+}
+
+.candidate-footer {
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.candidate-original.hidden,
+.candidate-pagination.hidden {
+  display: none;
+}

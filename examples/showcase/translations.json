@@ -1,0 +1,22 @@
+{
+  "When Smoothing Hides a Signal": "当平滑滤波掩盖真实信号",
+  "A filter that removes isolated spikes can also erase the event a sensor was meant to detect. We compare three ways to read the same synthetic signal. The trailing median halves the mean absolute error, yet misses the only true event. Reporting event detection alongside average error exposes this trade-off.": "滤波器消除孤立尖峰时，也可能抹掉传感器本应检测到的事件。我们用同一段合成信号比较了三种读数处理方法。后向中值滤波将平均绝对误差减半，却漏掉了唯一一次真实事件。同时报告事件检出情况和平均误差，才能看清这种取舍。",
+  "Introduction": "引言",
+  "A parcel monitor records a sudden jolt. Was the parcel dropped, or did the sensor slip? Both events can leave a single high reading. An engineer tuning the monitor needs to know how often it sounds a false alarm and how often it misses a real impact.": "包裹监测器记录到一次突然的震动。究竟是包裹摔落了，还是传感器滑动了？两种情况都可能只留下一个偏高的读数。调试监测器时，工程师需要同时了解误报有多频繁，以及真正发生撞击时有多容易漏报。",
+  "We construct a short trace where the two kinds of spike look identical. This lets us follow each alarm back to a particular reading and see exactly what the filter discards.": "我们构造了一段简短的信号，让真实撞击和干扰产生完全相同的尖峰。这样就能将每次报警追溯到具体读数，看清滤波器究竟滤掉了什么。",
+  "Three identical readings, one true impact. Only the evaluator sees the event labels.": "三次读数相同，只有一次源于真实撞击。只有评估者知道事件标签。",
+  "Method": "方法",
+  "The signal contains 24 readings. The true value is 6 at step 10 and zero elsewhere. We add two artifacts of height 6 at steps 5 and 19. An alarm fires whenever the reported value reaches or exceeds 4.": "这段信号共有 24 个读数。第 10 步的真实值为 6，其余各步均为零。我们在第 5 步和第 19 步分别叠加一个幅度为 6 的干扰尖峰。当输出值达到或超过 4 时，监测器就会报警。",
+  "At each step, the raw monitor reports the current reading. The other monitors take the mean or the median of the current reading and the previous two. All three monitors operate without future data.": "每个时间步，未经滤波的监测器直接输出当前读数。另外两台监测器分别取当前读数与前两个读数的均值和中位数。三台监测器都无需等待后续数据。",
+  "Results": "结果",
+  "We score steps 3 through 23 so that every window is complete, including the centered window in the companion experiment. Each of the 21 steps contributes equally to the mean absolute error.": "我们只评估第 3 步至第 23 步，确保每个窗口都完整，配套实验中的居中窗口也不例外。计算平均绝对误差时，这 21 个时间步的权重相同。",
+  "Here $y_t$ is the reported value and $s_t$ is the true signal. We count a hit if the monitor sounds an alarm during the impact. Every alarm outside the impact counts as a false alarm.": "其中，$y_t$ 是监测器的输出值，$s_t$ 是真实信号。只要监测器在撞击期间发出警报，就算检出。撞击期间以外的每次报警都计为一次误报。",
+  "Performance on the single-step impact. Lower error is better.": "各方法在撞击仅持续一个时间步时的表现。误差越小越好。",
+  "The trailing median returns zero at every step. It removes both artifacts and erases the impact. Its total absolute error falls from 12 to 6 because the trace contains two artifacts for every real impact.": "后向中值滤波在每一步都输出零。它滤掉了两次干扰，也抹掉了真实撞击。由于这段信号中每次真实撞击对应两次干扰，总绝对误差从 12 降至 6。",
+  "The trailing mean spreads each spike over three steps. Each output peaks at 2, below the alarm threshold. The extra error on neighboring steps outweighs the smaller error at the artifacts.": "后向均值滤波把每个尖峰分摊到三个时间步。每次的输出峰值都只有 2，低于报警阈值。相邻时间步新增的误差超过了干扰所在时间步减少的误差。",
+  "Discussion": "讨论",
+  "What happens if an impact lasts longer? In the companion experiment, a five-step impact survives the trailing median. The first alarm arrives one step late, and the final alarm falls outside the impact.": "如果撞击持续更久，结果会怎样？在配套实验中，后向中值滤波保留了持续五个时间步的撞击信号。但首次报警晚了一个时间步，最后一次报警则发生在撞击结束之后。",
+  "A centered median can align both edges of that longer impact. It needs the next reading to do so. A monitor that must respond immediately cannot use that result at the same time step.": "居中中值滤波可以准确还原这次较长撞击的起止时刻，但需要用到下一个读数。必须立即响应的监测器无法在当前时间步获得这个结果。",
+  "Limitations": "局限性",
+  "This constructed trace illustrates a failure mode. A single impact cannot establish how often a filter misses real drops. A useful follow-up would vary impact duration and artifact frequency separately, then report detection rates and delays across repeated trials.": "这段人为构造的信号展示了一种可能的失效情形。仅凭一次撞击，无法推断滤波器在真实跌落事件中的漏报频率。后续实验可以分别改变撞击持续时间和干扰频率，经过多次重复试验后报告检出率与报警延迟。"
+}

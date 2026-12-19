@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperStudio · 本地 LaTeX 学术工作台</title>
+  <link rel="icon" type="image/x-icon" href="/app-ios.ico" />
+  <link rel="icon" type="image/png" href="/app-ios.png" />
+  <link rel="stylesheet" href="/app.css" />
+  <link rel="stylesheet" href="/vendor/pdf-viewer.css" />
+  <link rel="stylesheet" href="/studio.css" />
+  <link rel="stylesheet" href="/pdf.css" />
+  <link rel="stylesheet" href="/translation.css" />
+  <link rel="stylesheet" href="/inspector.css" />
+  <link rel="stylesheet" href="/review.css" />
+  <link rel="stylesheet" href="/review-peer.css" />
+  <link rel="stylesheet" href="/review-baseline.css" />
+  <link rel="stylesheet" href="/review-batch.css" />
+  <link rel="stylesheet" href="/review-jobs.css" />
+  <script defer src="/vendor/lucide.js"></script>
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body class="h-screen w-screen flex flex-col select-none">
+
+  <!-- Top macOS-style Glass Toolbar -->
+  <header class="glass-bar h-13 min-h-[52px] px-3 sm:px-4 flex items-center justify-between gap-2 z-30 shrink-0">
+    <!-- Sidebar Toggle and File Info -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="toggleLeftBtn" title="切换左侧边栏" class="p-1.5 rounded-lg hover:bg-black/5 text-neutral-600 transition">
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="projectTypeIcon" class="w-6 h-6 rounded-lg bg-[#007AFF] text-white flex items-center justify-center text-[10px] font-semibold shrink-0 shadow-sm">TeX</span>
+        <div class="truncate">
+          <button id="openProjectsBtn" type="button" class="project-label text-[13px] font-semibold leading-tight truncate text-[#1D1D1F]" title="打开项目与文件">打开项目</button>
+          <div id="compileStatusText" role="status" class="text-[11px] text-neutral-500 flex items-center gap-1 leading-tight">
+            <span class="w-1.5 h-1.5 rounded-full bg-neutral-400 inline-block"></span>
+            尚未打开项目
+          </div>
+        </div>
+        <button id="projectMenuBtn" type="button" title="返回项目与文件" aria-label="返回项目与文件" class="p-1.5 rounded-lg hover:bg-black/5 text-neutral-600 shrink-0">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center: View Mode Segmented Control -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="segmented" role="group" aria-label="工作模式">
+        <button id="modeModifyBtn" type="button" class="active" aria-pressed="true">修改模式</button>
+        <button id="modeReviewBtn" type="button" aria-pressed="false">审稿模式</button>
+      </div>
+      <div class="segmented" role="tablist" aria-label="视图切换">
+        <button id="modePdfBtn" class="active" data-mode="pdf">PDF 预览</button>
+        <button id="modeSplitBtn" data-mode="split">双栏源码</button>
+        <button id="modeLatexBtn" data-mode="latex">LaTeX</button>
+      </div>
+    </div>
+
+    <!-- Right: Compile, Inline Bilingual, API Config, Right Inspector Toggle -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div id="paperThemeSelect" class="segmented hidden" role="group" aria-label="审稿阅读主题">
+        <button type="button" data-paper-theme-control="light" aria-pressed="true">浅色</button>
+        <button type="button" data-paper-theme-control="sepia" aria-pressed="false">护眼</button>
+        <button type="button" data-paper-theme-control="dark" aria-pressed="false">深色</button>
+      </div>
+      <button id="recompileBtn" title="快速编译 (Ctrl+Enter)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/[0.04] hover:bg-black/[0.08] text-xs font-medium text-neutral-700 transition">
+        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+        <span class="hidden md:inline">快速编译</span>
+      </button>
+      <button id="globalBilingualBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/[0.04] hover:bg-black/[0.08] text-xs font-medium text-neutral-700 transition">
+        <i data-lucide="languages" class="w-3.5 h-3.5 text-[#007AFF]"></i>
+        <span class="hidden md:inline">全篇双语</span>
+      </button>
+      <button id="openApiModalBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#007AFF]/10 hover:bg-[#007AFF]/15 text-xs font-medium text-[#007AFF] transition">
+        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">API 接口</span>
+      </button>
+      <button id="ipadBtn" type="button" class="secondary-button" title="局域网同步">iPad</button>
+      <button id="reviewJobsBtn" type="button" aria-label="审稿任务" title="审稿任务" class="secondary-button hidden">
+        <i data-lucide="list-checks" class="inline-block w-3.5 h-3.5"></i>
+        <span class="hidden md:inline">审稿任务</span>
+      </button>
+      <button id="toggleRightBtn" title="切换右侧对比栏" class="p-1.5 rounded-lg hover:bg-black/5 text-neutral-600 transition">
+        <i data-lucide="panel-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Studio Workspace -->
+  <div id="paperWorkspace" data-workflow="modify" class="flex-1 flex min-h-0 overflow-hidden relative">
+
+    <nav id="reviewRail" class="hidden" aria-label="审稿导航">
+      <button id="reviewRailToggle" class="review-rail-button" type="button" aria-label="拆解核心主张" title="拆解核心主张" aria-expanded="false" aria-controls="leftSidebar">
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+      </button>
+      <button id="reviewRailLibrary" class="review-rail-button" type="button" aria-label="同行文库" title="同行文库" aria-expanded="false" aria-controls="leftSidebar">
+        <i data-lucide="library" class="w-4 h-4"></i>
+      </button>
+      <button id="reviewRailProjects" class="review-rail-button" type="button" aria-label="项目与文件" title="项目与文件">
+        <i data-lucide="folder-open" class="w-4 h-4"></i>
+      </button>
+    </nav>
+
+    <!-- LEFT SIDEBAR: Outline + Peer Knowledge Base + Version History -->
+    <aside id="leftSidebar" class="w-64 shrink-0 bg-[#F5F5F7] border-r border-black/[0.08] flex flex-col overflow-y-auto px-3 py-3 gap-4 transition-all duration-200">
+      <div id="reviewDrawerBar" class="hidden">
+        <button id="closeReviewDrawerBtn" class="text-button" type="button">关闭左栏</button>
+      </div>
+      <!-- 1. Outline -->
+      <section id="outlinePanel">
+        <div class="flex items-center justify-between px-2 mb-1.5">
+          <span id="outlineHeading" class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">论文大纲 Outline</span>
+          <button id="filesBtn" type="button" class="text-[10px] text-neutral-500 hover:text-[#007AFF]" title="项目与文件" aria-label="打开项目与文件"><i data-lucide="folder-tree" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div id="outlineList" class="space-y-0.5"></div>
+      </section>
+
+      <!-- 2. Peer Knowledge Base -->
+      <section id="peerLibraryPanel" class="border-t border-black/[0.06] pt-3">
+        <div class="flex items-center justify-between px-2 mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">同行论文知识库</span>
+          <button id="addPaperBtn" class="text-[11px] text-[#007AFF] hover:underline font-medium flex items-center gap-0.5">
+            <i data-lucide="plus" class="w-3 h-3"></i>导入
+          </button>
+        </div>
+        <div class="px-1 mb-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="kbSearchInput" type="text" placeholder="检索同行论文 / 指标..." class="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white/80 border border-black/[0.08] rounded-lg focus:outline-none focus:border-[#007AFF] focus:bg-white transition" />
+          </div>
+        </div>
+        <div id="kbList" class="space-y-1"></div>
+      </section>
+
+      <section id="reviewLibraryPanel" class="hidden border-t border-black/[0.06] px-2 pt-3">
+        <div class="mb-2 flex items-center justify-between gap-2">
+          <h3 class="text-[11px] font-semibold text-[#6E6E73]">本稿同行文库</h3>
+          <button id="reviewLibraryManage" type="button" class="text-button">管理</button>
+        </div>
+        <div id="reviewLibraryList" class="space-y-1" aria-live="polite"></div>
+      </section>
+
+      <!-- 3. Version History -->
+      <section id="sourceHistoryPanel" class="border-t border-black/[0.06] pt-3">
+        <div class="flex items-center justify-between px-2 mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">历史版本与变动</span>
+          <span id="historyCountBadge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-black/[0.06] text-neutral-600 font-medium">0</span>
+        </div>
+        <div id="historyList" class="space-y-1.5 relative"></div>
+      </section>
+    </aside>
+
+    <div id="leftResize" class="sidebar-resize" role="separator" tabindex="0" aria-label="调整左栏宽度" aria-orientation="vertical" aria-controls="leftSidebar"></div>
+
+    <!-- CENTER CANVAS: Rendered PDF / LaTeX Source + Floating Translation Popover -->
+    <main id="paperCenter" class="flex-1 min-w-0 bg-[#EFEFF2] flex flex-col relative overflow-hidden">
+
+      <!-- Sub-toolbar: Active selection hint & translation cache indicator -->
+      <div id="paperReaderToolbar" class="h-9 px-4 bg-white/60 backdrop-blur-md border-b border-black/[0.06] flex items-center justify-between text-[11px] text-[#6E6E73] shrink-0">
+        <div id="translationToolbar" class="flex items-center gap-2 truncate">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 font-medium">
+            <i data-lucide="database" class="w-3 h-3"></i>
+            <span id="cacheIndicator">中英翻译缓存</span>
+          </span>
+          <span id="pretranslationStatus" class="truncate" role="status"></span>
+          <progress id="pretranslationProgress" class="hidden w-14 h-1.5 shrink-0 accent-[#007AFF]" aria-label="预翻译进度" max="1" value="0"></progress>
+          <button id="pretranslationToggle" type="button" class="hidden text-button shrink-0">预翻译</button>
+        </div>
+        <div id="manuscriptPdfTools" class="flex items-center gap-2 shrink-0 ml-auto">
+          <span id="activeBlockIndicator" class="max-w-[12rem] truncate font-medium text-[#007AFF]">未选择段落</span>
+          <button id="verifyBlockBtn" class="hidden text-button" title="核对当前段落">核对</button>
+          <button id="pdfPanBtn" class="center-tool" type="button" title="抓手拖移 PDF" aria-label="抓手拖移 PDF" aria-pressed="false"><i data-lucide="hand" class="w-3.5 h-3.5"></i></button>
+          <button id="pdfZoomOut" class="center-tool" title="缩小 PDF" aria-label="缩小 PDF"><i data-lucide="minus" class="w-3 h-3"></i></button>
+          <button id="pdfZoomLabel" class="text-[10px]" title="适应宽度">适宽</button>
+          <button id="pdfZoomIn" class="center-tool" title="放大 PDF" aria-label="放大 PDF"><i data-lucide="plus" class="w-3 h-3"></i></button>
+        </div>
+      </div>
+
+      <!-- Center Content Container -->
+      <div id="centerContent" class="flex-1 min-h-0 overflow-auto p-4 sm:p-6 flex justify-center gap-4 relative">
+
+        <!-- Optional LaTeX Pane (Visible in Split or LaTeX Mode) -->
+        <div id="latexPane" class="hidden flex-1 max-w-2xl bg-[#1E1E22] text-[#E5E5EA] rounded-xl border border-black/15 shadow-lg flex flex-col overflow-hidden">
+          <div class="editor-header px-4 py-2.5 bg-white/[0.05] border-b border-white/10 flex items-center justify-between text-xs text-neutral-300">
+            <span class="latex-mono flex items-center gap-1.5 min-w-0">
+              <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+              <span id="editorPath" class="truncate">LaTeX 源码</span>
+            </span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span id="editorEngine" class="text-[11px] text-emerald-400"></span>
+              <button id="editorSaveBtn" class="hover:text-sky-400" title="保存源码 (Ctrl+S)">保存</button>
+            </span>
+          </div>
+          <div id="latexCodeView" class="editor-content" aria-label="LaTeX 编辑器"></div>
+        </div>
+
+        <div id="pdfPane" class="flex-1 max-w-[760px] min-w-0 h-fit pb-24">
+          <div id="pdfEmpty" class="paper-sheet p-10 text-center">
+            <p id="pdfEmptyText" class="text-sm text-neutral-600">打开 LaTeX 项目或导入 PDF 开始阅读</p>
+            <div id="emptyProjectActions" class="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <button id="emptyImportBtn" class="primary-button">打开项目</button>
+              <button id="emptyPdfImportBtn" class="secondary-button">导入 PDF 审稿</button>
+              <button id="exampleProjectBtn" class="secondary-button">体验离线示例</button>
+            </div>
+          </div>
+          <div id="pdfReader" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- Floating Cached Chinese Translation Popover (Apple Frosted Glass) -->
+      <div id="translationPopover" class="hidden fixed z-40 w-[330px] sm:w-[370px] glass-popover rounded-2xl p-4 animate-pop">
+        <div id="translationDragHandle" class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-md bg-[#007AFF] text-white text-[11px] font-semibold flex items-center justify-center">译</span>
+            <span class="text-xs font-semibold text-[#1D1D1F]">中文缓存译文与公式解析</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 font-medium" id="translationCacheState"></span>
+          </div>
+          <button id="closeTransPopoverBtn" class="p-1 rounded-full hover:bg-black/5 text-neutral-500">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div id="transPopoverBody" class="text-[13px] leading-relaxed text-[#1D1D1F] select-text"></div>
+        <div id="transFormulaBox" class="hidden mt-2.5 p-2.5 rounded-xl bg-[#007AFF]/[0.05] border border-[#007AFF]/15 text-[12px] text-neutral-700"></div>
+        <div class="mt-3 pt-2.5 border-t border-black/[0.06] flex items-center justify-between text-[11px] text-neutral-500">
+          <span id="transPopoverSource"></span>
+          <button id="rewriteTransBtn" class="text-[#007AFF] hover:underline font-medium shrink-0">AI 重写</button>
+          <button id="copyTransBtn" class="text-[#007AFF] hover:underline font-medium flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i>复制译文
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <div id="rightResize" class="sidebar-resize" role="separator" tabindex="0" aria-label="调整右栏宽度" aria-orientation="vertical" aria-controls="rightInspector"></div>
+
+    <!-- RIGHT INSPECTOR: Multi-Agent Rewrite & Diff Studio -->
+    <aside id="rightInspector" class="w-80 xl:w-[370px] shrink-0 bg-[#F5F5F7] border-l border-black/[0.08] flex flex-col overflow-hidden transition-all duration-200">
+
+      <!-- Inspector Header -->
+      <div id="rewriteInspectorHeading" class="px-4 py-3 border-b border-black/[0.06] bg-white/60 backdrop-blur-sm shrink-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[13px] font-semibold text-[#1D1D1F] flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-[#007AFF]"></i>
+            多 Agent 重写与版本对比
+          </h2>
+          <span id="scopeBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-[#007AFF]/10 text-[#007AFF] font-medium">段落重写</span>
+        </div>
+        <div id="kbContextPills" class="flex flex-wrap gap-1.5 mt-2 empty:hidden"></div>
+      </div>
+
+      <div id="reviewInspectorHeading" class="hidden border-b border-black/[0.06] bg-white/60 shrink-0">
+        <h2>论文审稿</h2>
+        <div class="review-header-actions">
+          <button id="reviewBaselineBtn" class="secondary-button" type="button">基线论文检索</button>
+          <button id="toggleReviewSetupBtn" class="text-button" type="button" aria-expanded="true" aria-controls="inspectorDispatch">收起审稿设置</button>
+        </div>
+      </div>
+
+      <!-- Prompt & Agent Dispatch Box -->
+      <div id="inspectorDispatch" class="p-3.5 border-b border-black/[0.06] bg-white/40 shrink-0 space-y-2.5">
+        <div id="rewriteSelectionSummary"></div>
+        <!-- Scope & Agent Selector -->
+        <div class="flex items-center justify-between gap-2">
+          <select id="rewriteScopeSelect" aria-label="重写范围" class="text-[11px] font-medium bg-white border border-black/10 rounded-lg px-2 py-1 text-neutral-700 focus:outline-none focus:border-[#007AFF]">
+            <option value="paragraph">段落重写</option>
+            <option value="sentence">选区重写</option>
+            <option value="section">Section 重写</option>
+            <option value="artifact">表格/图表重绘</option>
+          </select>
+          <div class="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar" id="agentChips"></div>
+        </div>
+        <div class="space-y-1">
+          <div class="studio-row text-[11px]">
+            <label for="rewriteModelTier">模型档位</label>
+            <span id="rewriteModelTierState" class="studio-note">已保存模型</span>
+            <button type="button" id="resetRewriteModelTier" class="text-button hidden">使用已保存模型</button>
+          </div>
+          <input id="rewriteModelTier" type="range" min="0" max="3" step="1" value="0" class="block w-full accent-[#007AFF]" />
+          <div id="rewriteModelTierLabels" class="flex justify-between gap-1 text-[10px] studio-note" aria-hidden="true"></div>
+          <div id="rewriteTierModels" class="hidden text-[11px] space-y-0.5" aria-live="polite"></div>
+          <button type="button" id="retryRewriteTierModels" class="text-button hidden">重试模型列表</button>
+        </div>
+        <div id="rewritePromptControls" class="space-y-2.5">
+        <div id="rewriteSectionSelectWrap" class="hidden space-y-2 text-[11px] text-neutral-600">
+          <details id="rewriteSectionChecklist" class="rounded-lg border border-black/10 bg-white px-2 py-1.5" open>
+            <summary id="rewriteSectionCount" class="cursor-pointer font-medium">勾选要改的章节</summary>
+            <div id="rewriteSectionChecks" class="grid gap-1.5 mt-1.5 max-h-32 overflow-auto"></div>
+          </details>
+          <label class="flex items-center gap-2">
+            <span class="shrink-0">查看候选</span>
+            <select id="rewriteSectionSelect" class="form-input min-w-0"></select>
+          </label>
+        </div>
+
+        <!-- Prompt Input -->
+        <div class="space-y-1.5">
+          <p id="rewriteSectionInstruction" class="hidden text-[11px] text-[#315578]"></p>
+          <textarea id="agentPromptInput" rows="2" aria-label="额外改写要求" placeholder="额外改写要求（可选）" class="w-full text-xs p-2.5 rounded-xl bg-white border border-black/10 focus:outline-none focus:border-[#007AFF] focus:ring-2 focus:ring-[#007AFF]/15 resize-none leading-relaxed"></textarea>
+          <label class="flex items-center gap-1.5 text-[11px] text-neutral-600">
+            <input id="rewriteFullPdfContext" type="checkbox" class="accent-[#007AFF]" disabled />
+            <span>生成对比时附带整篇 PDF</span>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="geminiDesktopBtn" class="secondary-button">Gemini 桌面稿</button>
+          <button type="button" id="externalInjectionBtn" class="secondary-button">外部注入</button>
+        </div>
+
+        <!-- Quick Prompts + Run Button -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+            <button class="quick-prompt shrink-0 text-[10px] px-2 py-1 rounded-full bg-white border border-black/[0.08] hover:border-[#007AFF] text-neutral-600 transition" data-prompt="更符合顶会学术表达，压缩冗余词句">学术精炼</button>
+            <button class="quick-prompt shrink-0 text-[10px] px-2 py-1 rounded-full bg-white border border-black/[0.08] hover:border-[#007AFF] text-neutral-600 transition" data-prompt="结合同行论文知识库补充复杂度对比与量化收益">引用同行对比</button>
+            <button class="quick-prompt shrink-0 text-[10px] px-2 py-1 rounded-full bg-white border border-black/[0.08] hover:border-[#007AFF] text-neutral-600 transition" data-prompt="重绘为规范 booktabs 三线表并高亮最优指标">三线表重绘</button>
+          </div>
+          <button id="runAgentsBtn" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#007AFF] hover:bg-[#0066D6] active:scale-[0.98] text-white text-xs font-medium shadow-sm flex items-center gap-1 transition">
+            <i data-lucide="send" class="w-3 h-3"></i>
+            生成对比
+          </button>
+        </div>
+        </div>
+        <div id="reviewControls" class="hidden space-y-2">
+          <div class="studio-row">
+            <select id="reviewScope" class="form-input" aria-label="审稿范围">
+              <option value="paper">整篇论文</option>
+              <option value="section">当前章节</option>
+            </select>
+            <button id="startReviewBtn" class="primary-button shrink-0" type="button">开始审稿</button>
+          </div>
+          <select id="reviewSection" class="form-input hidden" aria-label="审稿章节"></select>
+          <div class="studio-row flex-wrap gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs"><input id="reviewIncludePeers" type="checkbox" checked class="accent-[#007AFF]">附加本稿同行文库</label>
+            <button id="reviewInjectBtn" class="secondary-button" type="button">导入外部审稿意见</button>
+          </div>
+          <p id="reviewStatus" class="studio-note text-[11px]" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Comparison Cards List -->
+      <div id="diffCardsContainer" class="flex-1 overflow-y-auto p-3.5 space-y-3"></div>
+      <div id="reviewResults" class="hidden flex-1 overflow-y-auto p-3.5 space-y-3"></div>
+
+      <!-- Sticky Apply Footer -->
+      <div id="rewriteInspectorFooter" class="p-3.5 border-t border-black/[0.08] bg-white/85 backdrop-blur-md shrink-0 space-y-2">
+        <div class="flex items-center justify-between text-[11px] text-[#6E6E73]">
+          <span id="selectedCandidateLabel" class="truncate">请选择改写方案</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="diffShowZhToggle" type="checkbox" checked class="accent-[#007AFF] rounded" />
+            <span>同步显示中文对照</span>
+          </label>
+        </div>
+        <p id="candidateApplyReason" class="hidden text-[11px]" aria-live="polite"></p>
+        <button id="applyOverwriteBtn" class="w-full py-2.5 rounded-xl bg-[#007AFF] hover:bg-[#0066D6] active:scale-[0.99] text-white text-[13px] font-semibold shadow-sm flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          <span id="applyOverwriteLabel">一键覆盖原稿并保存历史版本</span>
+        </button>
+        <p id="rewriteUsageSummary" class="hidden studio-note text-[10px]" aria-live="polite"></p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Peer Paper Preview Modal -->
+  <div id="kbModal" role="dialog" aria-modal="true" aria-labelledby="kbModalTitle" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-popover rounded-2xl w-full max-w-lg p-5 animate-pop max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#007AFF]">同行论文知识库 · 本地索引</span>
+          <h3 id="kbModalTitle" class="text-base font-semibold text-[#1D1D1F] mt-0.5"></h3>
+          <p id="kbModalMeta" class="text-xs text-[#6E6E73]"></p>
+        </div>
+        <button id="closeKbModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-neutral-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-black/[0.03] border border-black/[0.06] text-xs leading-relaxed text-neutral-700 space-y-2 overflow-y-auto">
+        <div class="font-semibold text-neutral-900">原文摘录与中文缓存</div>
+        <p id="kbModalExcerptEn" class="italic text-neutral-600"></p>
+        <p id="kbModalExcerptZh" class="text-neutral-800"></p>
+        <div class="flex items-center gap-3">
+          <button id="kbTranslateBtn" class="text-[#007AFF] hover:underline">翻译摘录</button>
+          <button id="kbReadBtn" class="text-[#007AFF] hover:underline">查看原文页</button>
+        </div>
+      </div>
+      <div class="mt-4 flex items-center justify-end gap-2">
+        <button id="kbCancelBtn" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-black/[0.05] hover:bg-black/[0.1] text-neutral-700 transition">关闭</button>
+        <button id="kbAttachBtn" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#007AFF] hover:bg-[#0066D6] text-white transition flex items-center gap-1.5">
+          <i data-lucide="paperclip" class="w-3.5 h-3.5"></i>
+          附加为 Agent 改写参考上下文
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API & Local Agent Interface Configuration Modal -->
+  <div id="apiModal" role="dialog" aria-modal="true" aria-label="本地 Agent 与 API 配置" class="hidden fixed inset-0 z-[60] bg-black/25 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="glass-popover rounded-2xl w-full max-w-xl p-5 animate-pop max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <div>
+          <h3 class="text-base font-semibold text-[#1D1D1F]">本地 Agent & API 接口配置</h3>
+          <p class="text-xs text-[#6E6E73]">配置模型、选择翻译服务，或添加更多接口</p>
+        </div>
+        <button id="closeApiModalBtn" class="p-1.5 rounded-full hover:bg-black/5 text-neutral-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="segmented mb-3 w-fit shrink-0">
+        <button id="apiTabKeys" class="active">API Key 配置</button>
+        <button id="apiTabSchema">标准对接接口 (JSON)</button>
+      </div>
+
+      <div id="apiKeysPanel" class="space-y-3 overflow-y-auto pr-1 text-xs"></div>
+
+      <div id="apiSchemaPanel" class="hidden overflow-y-auto pr-1">
+        <pre id="apiSchemaCode" class="latex-mono text-[11px] leading-5 p-3.5 rounded-xl bg-[#1E1E22] text-[#E5E5EA] overflow-x-auto select-text"></pre>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-black/[0.06] flex items-center justify-between shrink-0">
+        <button id="copySchemaBtn" class="text-xs text-[#007AFF] hover:underline font-medium flex items-center gap-1">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>复制接口规范
+        </button>
+        <button id="saveApiBtn" class="px-4 py-1.5 rounded-xl bg-[#007AFF] hover:bg-[#0066D6] text-white text-xs font-semibold transition">保存本地配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Additional workspaces use the prototype's modal pattern. -->
+  <div id="workspaceModal" class="hidden fixed inset-0 z-50 bg-black/25 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="workspaceDialog" role="dialog" aria-modal="true" aria-labelledby="workspaceTitle" class="glass-popover rounded-2xl w-full max-w-xl p-5 animate-pop max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between mb-3 shrink-0">
+        <h3 id="workspaceTitle" class="text-base font-semibold text-[#1D1D1F]"></h3>
+        <button id="closeWorkspaceBtn" title="关闭" class="p-1.5 rounded-full hover:bg-black/5 text-neutral-500"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="workspaceBody" class="space-y-3 overflow-y-auto pr-1 text-xs"></div>
+    </div>
+  </div>
+  <input id="zipPicker" type="file" accept=".zip,application/zip" hidden />
+  <input id="reviewPdfPicker" type="file" accept=".pdf,application/pdf" hidden />
+  <input id="kbPicker" type="file" accept=".pdf,.bib,.ris,.md,.tex,.txt" multiple hidden />
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-[#1D1D1F]/90 text-white text-xs font-medium shadow-lg backdrop-blur-md flex items-center gap-2 animate-pop">
+    <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+    <span id="toastText" role="status"></span>
+  </div>
+</body>
+</html>
