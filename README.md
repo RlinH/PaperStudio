@@ -121,7 +121,7 @@ npm run desktop
 | --- | --- |
 | 内置样例阅读、译文、候选和同行对照 | 发布包自带运行时和前端资源，无需模型、TeX 或 Poppler |
 | 编译与源码定位 | TeX Live 或带所需宏包的 MiKTeX，确保 `latexmk`、对应 LaTeX 引擎和 `synctex` 在 PATH 中 |
-| 使用自己的 PDF 做全文文本审稿、导入同行文献 | 可提取文本的 PDF 和 Poppler 的 `pdftotext`，建议同时安装 `pdfinfo`。扫描件先做 OCR |
+| 使用自己的 PDF 做全文审稿、导入同行文献 | 安装包内置文字和表格提取，无需另装 Poppler。纯图片扫描件需先做 OCR |
 | 保存 API 密钥 | 当前使用 Windows 用户级 DPAPI。其他系统未实现等效密钥存储 |
 | 录制说明动图 | Edge 或 Chrome、FFmpeg，必要时设置 `BROWSER_CHANNEL` 和 `FFMPEG_PATH` |
 

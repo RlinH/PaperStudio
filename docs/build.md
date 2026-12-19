@@ -3,7 +3,8 @@
 ## 准备环境
 
 - Windows x64 和 Node.js 24，使用 npm 安装锁文件中的依赖。桌面窗口使用 Edge 或 Chrome，可用 `PAPERSTUDIO_BROWSER` 指向浏览器程序。
-- 编译和端到端测试使用 TeX Live、latexmk、SyncTeX 和 Poppler。样例用到 TikZ、Source Sans Pro、Charter、microtype 等宏包和字体。如只体验预置样例，无需安装这些工具。
+- 导入文字版 PDF 和同行文献无需另装工具。程序优先使用系统中的 `pdftotext`，找不到时自动使用随包的 PDF.js 和本地字符映射。纯图片扫描件需先做 OCR。
+- 编译和端到端测试使用 TeX Live、latexmk 和 SyncTeX。重新生成示例的预置页文本还需 Poppler。样例用到 TikZ、Source Sans Pro、Charter、microtype 等宏包和字体。
 - 在仓库根目录运行下列命令。PowerShell 若拦截 npm.ps1，可使用 npm.cmd。
 
 ```powershell
@@ -21,6 +22,7 @@ npm run desktop
 - `node examples/showcase/reproduce.mjs` 复算单步与五步冲击，并写回合成数据。
 - `node examples/showcase/reproduce.mjs --pdf` 在上述基础上编译主论文和两篇对照短文，更新离线 PDF 提取文本。译文以原文内容为键，改动原文后还需同步更新译文和引文。
 - `node --test test/showcase.test.mjs` 检查新建副本、跨项目隔离、缓存、候选、核查依据、同行引文、授权和重启后的历史。
+- `node --test test/pdf-offline.test.mjs` 在 PATH 中排除 Poppler，检查中英文 PDF、表格基线识别和同行文献按页检索。
 - `npm run capture` 使用隔离工作目录重录 README 的 GIF 和截图。需本地 Edge 或 Chrome 及 FFmpeg。可设置 `BROWSER_CHANNEL=chrome` 和 `FFMPEG_PATH`。脚本只使用示例和本机页面，不读取个人工作区。运行前检查工作区内是否有尚未保存的同名素材。
 
 ## Windows 发布包
@@ -36,4 +38,4 @@ npm run desktop
 
 ## 本版验证范围
 
-已在 Windows x64 上验证全新依赖安装、构建、EXE 首次启动与重开。用实际打包内容在 PATH 中不含 TeX 和 Poppler 的环境下读取离线样例，恢复编译工具后应用教学候选、编译、恢复原始版本并复核修订号。模型服务验证覆盖本机模拟协议与配置交互，不代表每个云服务或模型账号都已实调。iPad 阅读端只做过桌面浏览器触摸模拟，尚未在实体 iPad 上验收。
+已在 Windows x64 上验证全新依赖安装、构建、EXE 首次启动与重开。将 PATH 限制为 Windows 系统目录后，实际运行打包版，验证离线样例、新导入 PDF 的表格方法识别、同行文献绑定、91 项核查流程和证据定位。核查使用本机模拟模型，未调用云服务。恢复编译工具后可应用教学候选、编译、恢复原始版本并复核修订号。iPad 阅读端只做过桌面浏览器触摸模拟，尚未在实体 iPad 上验收。

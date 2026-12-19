@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process';
+import { extractPdf } from './pdf-text.mjs';
 import { readFile, stat } from 'node:fs/promises';
 import { hash } from './latex.mjs';
 import { serviceError } from './studio-db.mjs';
@@ -20,22 +20,6 @@ async function readPdf(file, limit, signal) {
     throw serviceError('当前编译产物不是有效的 PDF，请重新编译', 422, 'INVALID_PDF_CONTEXT');
   }
   return bytes;
-}
-
-function allPages(bytes, signal, layout) {
-  const args = [...(layout ? ['-layout'] : []), '-enc', 'UTF-8', '-eol', 'unix', '-', '-'];
-  const opts = { timeout: 30_000, maxBuffer: maxTextLength * 4, signal, windowsHide: true };
-  return new Promise((resolve, reject) => {
-    const worker = execFile('pdftotext', args, opts, (error, stdout) => {
-      if (!error) return resolve(stdout);
-      if (signal?.aborted) return reject(signal.reason);
-      if (error.code === 'ENOENT') return reject(serviceError('使用 PDF 全文文本需要安装 Poppler pdftotext', 503, 'PDF_TEXT_EXTRACTION_FAILED'));
-      if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') return reject(tooLarge('PDF 全文文本超过 400,000 字符，请选择支持 PDF 文件的模型或关闭整篇上下文'));
-      reject(serviceError('无法提取整篇 PDF 的文字，请重新编译或选择支持 PDF 文件的模型', 422, 'PDF_TEXT_EXTRACTION_FAILED'));
-    });
-    worker.stdin.on('error', () => {});
-    worker.stdin.end(bytes);
-  });
 }
 
 export async function preparePdfContext(projects, target, buildId) {
@@ -63,9 +47,11 @@ export async function loadPdfContext(projects, { projectId, baseRevision, pdfCon
   }
   signal?.throwIfAborted();
   if (mode === 'file') return { filename, base64: bytes.toString('base64') };
-  const extracted = await allPages(bytes, signal, mode === 'layout');
-  const pages = extracted.split('\f');
-  if (pages.length > 1 && !pages.at(-1).trim()) pages.pop();
+  const {pages} = await extractPdf(bytes, {layout: mode === 'layout', maxBuffer: maxTextLength * 4, signal}).catch(error => {
+    signal?.throwIfAborted();
+    if (error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') throw tooLarge('PDF 全文文本超过 400,000 字符，请选择支持 PDF 文件的模型或关闭整篇上下文');
+    throw serviceError('无法提取整篇 PDF 的文字，请检查文件或选择支持 PDF 文件的模型', 422, 'PDF_TEXT_EXTRACTION_FAILED');
+  });
   if (!pages.some(page => page.trim())) {
     throw serviceError('PDF 没有可提取的文本，请选择支持 PDF 文件的模型', 422, 'PDF_TEXT_EXTRACTION_FAILED');
   }

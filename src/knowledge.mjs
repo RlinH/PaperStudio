@@ -1,12 +1,10 @@
-import { execFile } from 'node:child_process';
+import { extractPdf } from './pdf-text.mjs';
 import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
-import { promisify } from 'node:util';
 import { createEmbeddingWorker } from './embedding.mjs';
 import { openStudioDb, serviceError } from './studio-db.mjs';
 
-const exec = promisify(execFile);
 const maxInput = 64 * 1024 * 1024;
 const fileTypes = new Set(['.pdf', '.md', '.tex', '.bib', '.ris', '.txt']);
 const knownHeading = /^(?:\d+(?:\.\d+)*[. ]+)?(?:abstract|introduction|related work|background|method(?:ology)?|experiments?|results?|discussion|conclusions?|references|appendix)\b[^.!?]{0,55}$/i;
@@ -51,22 +49,13 @@ function plainPaper(bytes, extension) {
   return { title, author, year, pages: [source] };
 }
 
-async function pdfPaper(file) {
-  const opts = { timeout: 30_000, maxBuffer: 12 * 1024 * 1024, windowsHide: true };
-  const [content, meta] = await Promise.allSettled([
-    exec('pdftotext', ['-enc', 'UTF-8', '-eol', 'unix', file, '-'], opts),
-    exec('pdfinfo', ['-enc', 'UTF-8', file], opts),
-  ]);
-  if (content.status === 'rejected') {
-    throw serviceError(content.reason.code === 'ENOENT' ? '导入 PDF 需要 PATH 中的 Poppler pdftotext' : 'PDF 文本提取失败，请检查文件是否有效或受密码保护',
-      content.reason.code === 'ENOENT' ? 503 : 422, 'PDF_EXTRACTION_FAILED');
+async function pdfPaper(bytes) {
+  try {
+    const data = await extractPdf(bytes, {metadata: true});
+    return {...data, year: null};
+  } catch {
+    throw serviceError('PDF 文本提取失败，请检查文件是否有效或受密码保护', 422, 'PDF_EXTRACTION_FAILED');
   }
-  const pages = content.value.stdout.split('\f');
-  if (pages.length > 1 && !pages.at(-1).trim()) pages.pop();
-  const info = meta.status === 'fulfilled' ? meta.value.stdout : '';
-  return {
-    title: info.match(/^Title:[ \t]*(.+)$/m)?.[1]?.trim() ?? '', author: info.match(/^Author:[ \t]*(.+)$/m)?.[1]?.trim() ?? '', year: null, pages,
-  };
 }
 
 function paperFrom(row) {
@@ -111,7 +100,7 @@ export function createKnowledge(dataDir, { embeddingModel = process.env.PAPERSTU
       try {
         await mkdir(library, { recursive: true });
         await writeFile(stage, bytes, { flag: 'wx' });
-        const paper = ext === '.pdf' ? (bundledText ?? await pdfPaper(stage)) : plainPaper(bytes, ext);
+        const paper = ext === '.pdf' ? (bundledText ?? await pdfPaper(bytes)) : plainPaper(bytes, ext);
         const title = knowledgeTitle(file, paper.title).slice(0, 700);
         const author = paper.author.slice(0, 700);
         const indexed = chunks(paper.pages);
@@ -253,9 +242,10 @@ export function createKnowledge(dataDir, { embeddingModel = process.env.PAPERSTU
     const row = findPaper.get(id);
     if (!row || extname(row.file).toLowerCase() !== '.pdf' || !Number.isInteger(page) || page < 1 || page > row.page_count) return '';
     try {
-      const {stdout} = await exec('pdftotext', ['-f', String(page), '-l', String(page), '-layout', '-enc', 'UTF-8', document(id), '-'],
-        {timeout: 8000, maxBuffer: 1024 * 1024, windowsHide: true});
-      return stdout;
+      const {pages} = await extractPdf(await readFile(document(id)), {
+        page, layout: true, timeout: 8000, maxBuffer: 1024 * 1024,
+      });
+      return pages[0] || '';
     } catch {
       return '';
     }

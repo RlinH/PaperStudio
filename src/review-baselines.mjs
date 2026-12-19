@@ -227,7 +227,9 @@ export function findReviewBaselines(pages) {
       for (const [slot, cell] of captions.entries()) {
         const table = squeeze(cell.value.match(caption)[0]);
         if (auxiliaryCaption.test(cell.value)) continue;
-        for (const candidate of tableMethods(lines, index, Math.max(0, cell.x - (cell.x >= 30 ? 3 : 0)), captions[slot + 1]?.x)) {
+        // A centered caption can start well to the right of the first method column.
+        const start = slot === 0 && cell.x < 30 && !line.slice(0, cell.x).trim() ? 0 : Math.max(0, cell.x - 3);
+        for (const candidate of tableMethods(lines, index, start, captions[slot + 1]?.x)) {
           const method = methodLabel(candidate.value);
           if (!method) continue;
           const citation = candidate.value.match(/\[(\d{1,4})\]\s*$/u)?.[1];

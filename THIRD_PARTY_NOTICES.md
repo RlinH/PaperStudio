@@ -5,6 +5,7 @@
 | 组件 | 许可与声明 |
 | --- | --- |
 | PDF.js | Apache-2.0，字体、CMap 与 WASM 授权见各资源目录 |
+| @napi-rs/canvas 的 geometry.js | MIT，仅使用 JavaScript 几何计算模块 |
 | Monaco Editor | MIT，另见 ThirdPartyNotices.txt |
 | Lucide | ISC，含 Feather 图标的 MIT 声明 |
 | adm-zip、Undici | MIT |

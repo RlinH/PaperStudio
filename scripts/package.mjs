@@ -22,7 +22,9 @@ const paths = [
   'scripts/start.ps1', 'scripts/check.mjs', 'scripts/benchmark.mjs', 'node_modules/adm-zip', 'node_modules/diff', 'node_modules/undici',
   'node_modules/lucide/LICENSE', 'node_modules/lucide/dist/umd/lucide.min.js',
   'node_modules/monaco-editor/LICENSE', 'node_modules/monaco-editor/ThirdPartyNotices.txt', 'node_modules/monaco-editor/min',
-  ...['LICENSE', 'build/pdf.min.mjs', 'build/pdf.worker.min.mjs', 'web/pdf_viewer.css', 'standard_fonts', 'cmaps', 'wasm', 'iccs']
+  'node_modules/@napi-rs/canvas/geometry.js', 'node_modules/@napi-rs/canvas/LICENSE',
+  ...['LICENSE', 'build/pdf.min.mjs', 'build/pdf.worker.min.mjs', 'legacy/build/pdf.worker.min.mjs',
+    'web/pdf_viewer.css', 'standard_fonts', 'cmaps', 'wasm', 'iccs']
     .map(path => `node_modules/pdfjs-dist/${path}`),
 ];
 for (const path of paths) await cp(join(root, path), join(staging, path), {recursive: true});

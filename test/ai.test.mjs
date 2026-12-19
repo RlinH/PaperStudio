@@ -2,7 +2,6 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import assert from 'node:assert/strict';
@@ -539,9 +538,7 @@ function examplePdf() {
   return Buffer.from(file);
 }
 
-test('knowledge persists original PDF, indexes true page excerpts and rejects malformed inputs', {
-  skip: Boolean(spawnSync('pdftotext', ['-v'], { windowsHide: true }).error),
-}, async (t) => {
+test('knowledge persists original PDF, indexes true page excerpts and rejects malformed inputs', async (t) => {
   const store = await fixture(t, createKnowledge);
   const paper = await store.service.importBytes('study.pdf', examplePdf());
   assert.equal(paper.pageCount, 2);
