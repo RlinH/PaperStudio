@@ -1,4 +1,4 @@
-"""Export a committed source tree and a Windows x64 package with an offline guide."""
+"""Export the committed source, Windows installer and portable ZIP."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -15,6 +15,7 @@ version = json.loads((root / 'package.json').read_text('utf-8'))['version']
 prefix = f'PaperStudio-{version}'
 src = out / (prefix + '-source.zip')
 win = out / (prefix + '-windows-x64.zip')
+setup = out / 'PaperStudio-Setup-x64.exe'
 
 
 def git(*args):
@@ -23,8 +24,12 @@ def git(*args):
 
 if git('status', '--porcelain').strip():
     raise SystemExit('Commit the release tree before exporting.')
+subprocess.run(['makensis.exe', '/INPUTCHARSET', 'UTF8', '/V2', '/DVERSION=' + version,
+                'scripts/installer.nsi'], cwd=root, check=True)
 git('archive', '--format=zip', '--prefix=' + prefix + '/', '-o', str(src), 'HEAD')
-guide = MarkdownIt('commonmark', {'html': True}).enable('table').render((root / 'README.md').read_text('utf-8'))
+readme = (root / 'README.md').read_text('utf-8')
+guide = MarkdownIt('commonmark', {'html': True}).enable('table').render(
+    '\n'.join(line for line in readme.splitlines() if 'docs/media/windows-setup.svg' not in line))
 guide = re.sub(r'<h2>([^<]+)</h2>', lambda m: '<h2 id="' + m[1] + '">' + m[1] + '</h2>', guide)
 guide = """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -48,5 +53,5 @@ with zipfile.ZipFile(src) as source, zipfile.ZipFile(win, 'w', zipfile.ZIP_DEFLA
             bundle.writestr('PaperStudio/' + name, source.read(entry))
     bundle.writestr('PaperStudio/使用指南.html', guide.encode('utf-8'))
 (out / 'SHA256SUMS.txt').write_text(''.join(
-    f'{sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n' for archive in (src, win)), 'ascii')
-print(src, win, sep='\n')
+    f'{sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n' for archive in (setup, src, win)), 'ascii')
+print(setup, src, win, sep='\n')

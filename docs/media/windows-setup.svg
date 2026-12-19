@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="242" height="44" viewBox="0 0 242 44" role="img" aria-label="下载 Windows 一键安装包">
+  <rect width="242" height="44" rx="8" fill="#0969da"/>
+  <path d="M26 12v13m-5-5 5 5 5-5m-13 5v5h16v-5" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="46" y="28" fill="white" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="16" font-weight="600">下载 Windows 一键安装包</text>
+</svg>

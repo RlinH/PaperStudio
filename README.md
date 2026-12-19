@@ -4,7 +4,7 @@
 
 **Windows x64** · **Apache-2.0** · **离线示例无需 API Key**
 
-[快速体验](#快速体验) · [修改论文](#修改论文) · [单篇与批量审稿](#单篇与批量审稿) · [自定义模型接口](#自定义模型接口) · [从源码运行](#从源码运行)
+[![下载 Windows 一键安装包](docs/media/windows-setup.svg)](https://github.com/RlinH/PaperStudio/releases/latest/download/PaperStudio-Setup-x64.exe)
 
 ## 修改模式
 
@@ -17,28 +17,6 @@
 点击意见可在 PDF 中核对原句。右栏可折叠审稿设置、按重要程度或页码排序，左侧可展开任务背景和主张。下图展示默认的 **91 项弱点核查**。
 
 [![审稿模式全景。左侧阅读 PDF，右侧按重要程度排列带原文证据的核查结果](docs/media/review.png)](docs/media/review.png)
-
-## 快速体验
-
-1. 拿到 Windows 发布包后，**完整解压**，保留 `PaperStudio.exe` 和同目录的 `runtime` 文件夹。双击 EXE，电脑需安装 Edge 或 Chrome。使用源码的读者可直接看[安装步骤](#从源码运行)。
-2. 在首页点 **体验离线示例**。已有项目时，点击左上角论文标题旁的四格图标返回 **项目与文件**。每次载入示例都会创建独立副本。
-3. 打开第 1 页的 **Introduction**，选中以 `A parcel monitor records a sudden jolt.` 开头的段落，查看中文，点 **展开版本对比**。
-4. 切换到 **审稿模式**，点击一条弱点核对原文，再打开 **同行对照**。展开审稿设置，在 **审稿历史** 中切换综合评议和 91 项核查。
-
-<img src="docs/media/project-menu.png" alt="从项目菜单打开示例、导入 PDF、建立分类文件夹或选择多篇论文" width="540">
-
-### 为什么选这篇样例
-
-[《When Smoothing Hides a Signal》](examples/showcase/main.pdf) 只有两页。包裹传感器记录了三个一样高的尖峰，其中只有一个是真实跌落。用后向中位数平滑后，平均绝对误差从 0.571 降到 0.286，但唯一一次跌落也消失了。读者可以直接看表 1，判断哪种指标更符合报警任务。
-
-| 随包材料 | 可以验证什么 |
-| --- | --- |
-| [论文 PDF](examples/showcase/main.pdf) 和 [LaTeX 原文](examples/showcase/main.tex) | 标题、摘要、章节、正文和图表题注的 [20 条缓存译文](examples/showcase/translations.json) |
-| 引言首段的三份改写 | 比较精简叙述、突出问题、强调代价三种写法，核验后可应用到示例副本 |
-| [冲击持续时间](examples/showcase/peers/duration.pdf) 与 [使用未来读数的代价](examples/showcase/peers/lookahead.pdf) | 对照两篇短文的表 1，区分事件持续时间、首次报警延迟和可用信息 |
-| [核查依据](examples/showcase/checklist.json) 和两轮预置报告 | 91 项中有 3 项弱点、37 项未发现弱点、11 项证据不足、40 项不适用。点击「核查覆盖」查看逐项理由 |
-
-三份短文使用[合成数据](examples/showcase/traces.csv)。译文、改写、评议和同行对照是随包教学内容，打开时不会调用云模型。这份核查清单是项目自定义工具，不代表 ICLR 官方评审表。**请从「体验离线示例」载入完整内容**，单独导入 PDF 只会建立 PDF 审稿项目。
 
 ## 修改论文
 

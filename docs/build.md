@@ -26,9 +26,11 @@ npm run desktop
 ## Windows 发布包
 
 1. 在干净的检出目录运行 `npm ci --ignore-scripts` 和 `npm run package`。打包脚本调用 Windows 的 tar.exe 与 .NET Framework C# 编译器生成 `dist/PaperStudio.exe`，另生成不含 Node 运行时的便携目录压缩包。
-2. 如果用户电脑未安装 Node.js，将官方 Windows x64 Node.js 24 发行版里的 `node.exe` 和同版本 `LICENSE` 放入 EXE 旁边的 `runtime` 目录。不要从不明来源复制运行时。验证发布物时保持两者相邻。
+2. 将官方 Windows x64 Node.js 24 发行版里的 `node.exe` 和同版本的 `LICENSE` 放入 `dist/runtime`。安装包和便携包都会带上这两个文件。
 3. 运行 `powershell -NoProfile -File scripts/exe-smoke.ps1`。测试使用隔离的数据目录、浏览器配置和端口，检查初次启动、重开、编译、资源加载及与已打开浏览器的交接。
-4. 可选运行 `python -m pip install markdown-it-py` 后执行 `python scripts/release.py`。脚本通过 Git 导出已提交的源码，另把 Windows 程序、运行时、许可、样例和离线说明书打包，不读取本机的论文或配置。需要 Git 和 Python 3.10+。脚本输出位于 `dist/releases`。
+4. 将 NSIS 3 的 `makensis.exe` 加入 PATH。用 Python 3.10+ 运行 `python -m pip install markdown-it-py` 和 `python scripts/release.py`。脚本在 `dist/releases` 生成安装包、便携 ZIP、Git 源码包和校验文件。发布时保留 `PaperStudio-Setup-x64.exe` 文件名，首页按钮会下载最新 Release 中的这个文件。
+
+安装包为当前用户安装到 `%LOCALAPPDATA%\Programs\PaperStudio`，在桌面和开始菜单创建快捷方式，完成后打开程序。卸载保留用户项目和历史。
 
 维护者发布前应检查 `git status` 和压缩包清单。请勿打包工作区数据库、测试工作目录、个人材料、日志、二维码或 API 密钥。程序首次启动会在本地建立数据目录。正式使用前可设置 `PAPERSTUDIO_DATA_DIR` 为单独目录进行试用。
 
